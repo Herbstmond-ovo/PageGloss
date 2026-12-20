@@ -1,45 +1,107 @@
-# 页边译
+<h1 align="center">页边译 · PageGloss</h1>
 
-在 Chrome 网页上双击单词或拖选句子，选区旁会显示简体中文。内置英德词库和离线翻译模型，无需账号、API 密钥或本地服务器。
+<p align="center">
+  在 Chrome 里选中英语或德语，原文旁就会显示简体中文译文。<br>
+  <sub>桌面版 Chrome 116 及以上　·　完全离线　·　无需账号或 API 密钥</sub>
+</p>
 
-## 安装与试读
+<p align="center">
+  <a href="https://github.com/Herbstmond-ovo/PageGloss/releases/download/v1.0.0/PageGloss-1.0.0.zip"><strong>下载 v1.0.0 安装包 ↓</strong></a>
+  &nbsp; · &nbsp;
+  <a href="https://github.com/Herbstmond-ovo/PageGloss/releases/latest">版本说明</a>
+  &nbsp; · &nbsp;
+  <a href="#划词试读">划词试读</a>
+  &nbsp; · &nbsp;
+  <a href="#隐私与权限">隐私与权限</a>
+</p>
 
-1. 在 GitHub 仓库首页点 **Code → Download ZIP**，将压缩包解压到一个能长期保留的位置。离线模型已包含在内，扩展本身约占 93 MB。也可以直接使用 Git 克隆仓库。
-2. 在桌面版 Chrome 的地址栏输入 `chrome://extensions/`，打开右上角的「开发者模式」。
-3. 点击「加载未打包的扩展程序」或「加载已解压的扩展程序」，选择 **`PageGloss-main/extension/`**。如果是 Git 克隆的目录，选择 **`PageGloss/extension/`**。确认所选文件夹里能直接看到 `manifest.json`。
-4. 点击工具栏的拼图图标，找到「页边译」，点图钉固定。点绿色书本图标，再点「划词试读」，双击英语的 *curiosity* 或德语的 *Schmetterling*。
-5. 刷新安装前已打开的普通网页，即可划词翻译。
+## 安装
 
-请保留已加载的文件夹，并保持开发者模式开启。部分 Chrome 版本会在关闭该模式时停用本地扩展。更新时，在原位置替换扩展文件，再到扩展管理页点击「重新加载」并刷新网页。
+1. **解压安装包**　将 `PageGloss-1.0.0.zip` 解压到一个能长期保留的位置。词典和翻译模型都在包内，解压后约占 93 MB。
+2. **加载扩展**　在 Chrome 地址栏打开 `chrome://extensions/`，开启右上角的「开发者模式」。点击「加载未打包的扩展程序」，选择**直接包含 `manifest.json` 的文件夹**。
+3. **固定并试用**　点击工具栏的拼图图标，找到「页边译」并点亮图钉。刷新本页，双击下方的外文单词。
 
-![在双语短文中双击 curiosity，选区下方显示中文释义](docs/reading.png)
+> 请保留扩展所在的文件夹，并保持开发者模式开启。关闭该模式可能会停用本地扩展。
 
-点击浮窗左上角的语言可单独重译本次选区。例如 *Gift* 在英语里是“礼物”，在德语里是“毒药”。点击页面空白处或按 `Esc` 关闭浮窗。
+## 划词试读
 
-## 常用操作
+双击单词，或拖选一整句。读完按 <kbd>Esc</kbd>，也可以点击页面空白处收起译文。
 
-| 需要 | 操作 |
+| 语言 | 选中这段原文 | 中文释义 |
+| :--- | :--- | :--- |
+| 英语 | *curiosity* | 好奇心，求知欲 |
+| 德语 | *Schmetterling* | 蝴蝶 |
+| 德语 | *Die Bibliothek ist heute geöffnet.* | 图书馆今天开放。 |
+
+**同一个拼写，两种含义。** 选中 *Gift*，在浮窗左上角切换英语和德语。英语里的 *gift* 是「礼物」，德语里的 *Gift* 是「毒药」。这次切换只影响当前选区。
+
+点击浮窗里的「收藏」，就能把原文和译文放进**生词本**。支持用原文或中文搜索，也可以导出 CSV。
+
+## 阅读设置
+
+点击工具栏的绿色书本图标，选择适合自己的翻译方式。
+
+| 方式 | 如何触发 | 适合的场景 |
+| :--- | :--- | :--- |
+| **选中即译** | 松开鼠标即显示译文，默认开启 | 连续阅读外文文章 |
+| **点击翻译** | 选中后点击旁边的「翻译」按钮 | 经常需要复制原文 |
+| **仅快捷键** | 选中后按 <kbd>Alt</kbd> + <kbd>Q</kbd> | 希望阅读时少一些弹窗 |
+
+可以在 `chrome://extensions/shortcuts` 修改快捷键。阅读单一语言的书籍时，也可以把「自动识别」固定为英语或德语。
+
+[查看工具栏设置](docs/popup.png)　·　[查看手动翻译](docs/manual.png)
+
+## 隐私与权限
+
+- **网页访问**　扩展在普通 HTTP 和 HTTPS 网页上读取选区、判断语言并显示浮窗，跳过输入框与可编辑区域。
+- **离线翻译**　词典和模型在本机运行。网页内容与选中文字不会发送到翻译服务器。
+- **本地存储**　只保存偏好设置和主动收藏的条目，不自动记录查询历史。卸载前请导出要保留的生词本。
+
+## 常见问题
+
+<details>
+<summary><strong>为什么有些页面不能划词？</strong></summary>
+
+Chrome 内置页面、应用商店、内置 PDF 阅读器和图片不支持直接划词。如果原文可以复制，请粘贴到工具栏的翻译框，按 <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 翻译。macOS 使用 <kbd>⌘</kbd> + <kbd>Enter</kbd>。
+
+普通网页上没有反应时，先刷新页面，再检查工具栏中的划词开关和触发方式。
+
+</details>
+
+<details>
+<summary><strong>离线翻译是怎么工作的？</strong></summary>
+
+首次翻译整句或长时间未使用后，浏览器需要几秒钟从本地加载模型。一次最多翻译 2,000 个字符。
+
+单词优先查词典。英语整句直接译成简体中文，德语整句经英语中转。专有名词、习语和复杂长句可能误译，建议对照原文阅读。
+
+</details>
+
+<details>
+<summary><strong>如何从源码安装或更新？</strong></summary>
+
+使用 GitHub 的「Code → Download ZIP」时，解压后选择 `PageGloss-main/extension/`。使用 Git 克隆时，选择仓库中的 `extension/`。两种方式都无需构建。
+
+更新前建议先导出生词本。用新版本的扩展文件替换原目录中的文件，访问 `chrome://extensions/`，在「页边译」卡片上点击「重新加载」，然后刷新网页。
+
+</details>
+
+<details>
+<summary><strong>如何验证和打包扩展？</strong></summary>
+
+在仓库根目录执行以下命令。
+
+| 命令 | 用途 |
 | --- | --- |
-| 选中就看到中文 | 保持默认的「选中即译」 |
-| 复制内容时少受干扰 | 选择「点击翻译」，选中只显示小按钮，点击后翻译 |
-| 需要时再翻译 | 选择「仅快捷键」，选中文字后按 `Alt+Q`。在 `chrome://extensions/shortcuts` 可改键 |
-| 整篇都在读同一种语言 | 在工具栏将「自动识别」改为英语或德语 |
-| 网页无法直接划词 | 在工具栏粘贴文字，点「翻译」或按 `Ctrl+Enter`，macOS 上按 `Command+Enter` |
-| 复习单词和句子 | 在浮窗点「收藏」。在「生词本」中可按原文或译文搜索、撤销删除、导出 CSV |
+| `node tools/test.cjs` | 在独立的 Chrome 测试配置中断网验证划词、翻译、快捷键和生词本。需要 Node.js 22+、Playwright 和近期版本的桌面 Chrome。 |
+| `python tools/package.py` | 校验模型与 WASM，生成根目录含 `manifest.json` 的安装包。只依赖 Python 3 标准库。 |
+| `node tools/test.cjs <解压后的目录>` | 验证待发布的扩展副本。 |
+| `python tools/dictionaries.py <原始数据目录>` | 使用同一目录中的 `ecdict.csv` 和 `handedict.u8` 重建词库。 |
 
-![工具栏设置](docs/popup.png) ![手动翻译](docs/manual.png)
+模型来源与校验值见 [sources.json](extension/models/sources.json)。图标原稿见 [mark.svg](tools/mark.svg)。
 
-## 范围与限制
+</details>
 
-- 适用于 Chrome 116 及以上桌面版本，目标语言为简体中文，每次限 2,000 个字符。浏览器内置页面、应用商店、内置 PDF 阅读器和图片不支持直接划词。
-- 单词先查词典。英语整句直接译成中文，德语整句经英语中转。短词有歧义时会结合页面语言判断，专有名词、习语和复杂长句可能误译。首次使用或浏览器回收后台进程后，模型会从本地重新加载。
-- 扩展在 HTTP、HTTPS 网页上读取用户选区、绘制浮窗，跳过输入框和可编辑区。没有在线翻译请求，没有自动保存的查询历史。浏览器只在本地保留偏好和主动收藏。卸载或更换扩展目录前请导出收藏。
-- 划词交互参考 [WebTranslate-extension](https://github.com/pminimd/WebTranslate-extension)。翻译采用 [Mozilla Translations](https://github.com/mozilla/translations)，词典数据来自 [ECDICT](https://github.com/skywind3000/ECDICT) 和 [HanDeDict](https://github.com/gugray/HanDeDict)。详见[第三方来源与许可](extension/NOTICE.txt)。
+---
 
-## 开发与验证
-
-`extension/` 可以直接加载，无需构建或安装依赖。图标的矢量原稿保存在 `tools/mark.svg`。
-
-- 在本目录运行 `node tools/test.cjs`。需要 Node.js 22+、Playwright 和近期版本的桌面 Chrome。测试用隔离的临时配置加载真实扩展，在本地模拟网页与断网状态下验证划词、整句推理、快捷键和生词本。复制按钮使用替代剪贴板，避免覆盖现有剪贴板。
-- 运行 `python tools/package.py` 校验模型和 WASM，生成根目录带有 `manifest.json` 的安装 ZIP。可用 `node tools/test.cjs <解压后的目录>` 重新验证。
-- 已附生成好的词库。如需更新，将原始 `ecdict.csv` 和 `handedict.u8` 放在同一目录，运行 `python tools/dictionaries.py <原始数据目录>`。模型源文件与校验值见 [sources.json](extension/models/sources.json)。
+**项目致谢**　翻译引擎与模型来自 [Mozilla Translations](https://github.com/mozilla/translations)，词库来自 [ECDICT](https://github.com/skywind3000/ECDICT) 和 [HanDeDict](https://github.com/gugray/HanDeDict)。划词交互参考 [WebTranslate-extension](https://github.com/pminimd/WebTranslate-extension)。[第三方来源与许可](extension/NOTICE.txt)
