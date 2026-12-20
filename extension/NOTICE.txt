@@ -1,0 +1,57 @@
+PageGloss / 页边译 · Third-party components
+
+Mozilla Translations and Project Bergamot
+-----------------------------------------
+The translation engine and model files are distributed under the Mozilla Public
+License 2.0. A copy is included in vendor/MPL-2.0.txt.
+
+The unmodified Emscripten loader in vendor/bergamot-translator.js comes from
+https://github.com/mozilla-firefox/firefox/tree/main/toolkit/components/translations/bergamot-translator
+Loader release v0.6.0+eea6e5a8, git blob 4cc89e7b56dfa6d33e9b85deea3fdb9c8c11cffa
+https://github.com/mozilla/translations/tree/eea6e5a80aa4ddd86d9cc35ce9a65b79aa3ab96d/inference
+
+vendor/bergamot-translator.wasm is Mozilla's version 3.0 runtime, release v0.6.0.
+Source and build scripts
+https://github.com/mozilla/translations/tree/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference
+Binary
+https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-wasm/05082c31-aee8-4249-9e01-c1865afd7520.wasm
+
+engine.js adapts model initialization, decoder options and inference from
+https://github.com/mozilla-firefox/firefox/blob/main/toolkit/components/translations/content/translations-engine.worker.js
+for a Chrome service worker. Its source is included under MPL 2.0.
+
+The English to Simplified Chinese and German to English base-memory v3.0
+model resources in models/ are the original, decompressed weights, shortlists
+and vocabularies. The source URLs and SHA-256 checksums are in models/sources.json.
+https://github.com/mozilla/translations
+https://mozilla.github.io/translations/model-registry/
+
+English dictionary
+------------------
+data/en.json.gz contains a filtered and reformatted subset of ECDICT by Linwei
+and contributors with normalized pronunciation, meanings and inflected forms.
+Copyright (c) 2025 Linwei. MIT license included in data/ECDICT-LICENSE.txt.
+https://github.com/skywind3000/ECDICT
+ecdict.csv git blob 0e527e22e0e0d22f012b0ed251a8dddd5891773b
+
+German dictionary
+-----------------
+HanDeDict, the collaborative Chinese-German dictionary published by Gábor L Ugray.
+Originally supported by the Chinesisch-Deutsche Gesellschaft e.V. Hamburg
+under the direction of Dr. Michael Klaus Engel and Jan Hefti. Contributor names
+are in data/HanDeDict-contributors.txt. The full edit history is in the source.
+https://handedict.zydeo.net/
+https://github.com/gugray/HanDeDict
+handedict.u8 dated 2026-12-20, git blob 6518e65f78e1d7b693ac7f7c66c62284903532ad
+
+data/de.json.gz is an adaptation. Selected German terms were extracted,
+lowercased, reverse-indexed and filtered for use as language hints and backup
+meanings. This derived index is distributed under the same CC BY-SA 3.0 license
+identified in the dictionary file.
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Interaction reference
+---------------------
+https://github.com/pminimd/WebTranslate-extension
+The selection interaction was inspired by Web Translate. No code or assets from
+that extension are included, and its servers are not used.

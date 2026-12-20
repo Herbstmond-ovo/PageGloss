@@ -1,0 +1,21 @@
+*.zip
+*.log
+node_modules/
+.env*
+*.pem
+*.key
+*.pfx
+*.crx
+*.csv
+*.sqlite*
+*.db
+.test-*/
+profile/
+User Data/
+extension/_metadata/
+__pycache__/
+.venv/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

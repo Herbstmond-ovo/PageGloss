@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>页边译</title>
+  <link rel="stylesheet" href="popup.css">
+  <script defer src="shared.js"></script>
+  <script defer src="styles.js"></script>
+  <script defer src="view.js"></script>
+  <script defer src="popup.js"></script>
+</head>
+<body class="surface">
+  <header>
+    <img src="icons/128.png" width="35" height="35" alt="">
+    <h1>页边译</h1>
+    <label class="switch"><span id="state">划词已开启</span>
+      <input type="checkbox" id="enabled" role="switch" aria-label="开启网页划词" checked>
+    </label>
+  </header>
+  <nav aria-label="功能">
+    <button id="homeTab" aria-pressed="true" aria-controls="home">划词翻译</button>
+    <button id="savedTab" aria-pressed="false" aria-controls="saved">生词本 <span id="count">0</span></button>
+  </nav>
+  <main>
+    <section id="home">
+      <a class="sample" href="reader.html" target="_blank" rel="noopener">
+        <strong>划词试读 <span data-icon="outbound"></span></strong>
+        <span>打开英德双语短文</span>
+      </a>
+      <div class="row">
+        <span>翻译语言</span>
+        <div id="pair"><span data-icon="right"></span>简体中文</div>
+      </div>
+      <div class="row trigger">
+        <span>触发方式</span>
+        <div id="triggers" role="group" aria-label="触发方式">
+          <button data-mode="auto">选中即译</button>
+          <button data-mode="click">点击翻译</button>
+          <button data-mode="key">仅快捷键</button>
+        </div>
+      </div>
+      <form id="manual">
+        <textarea rows="3" id="draft" placeholder="输入或粘贴英语、德语原文…" aria-label="手动翻译原文" spellcheck="false"></textarea>
+        <button type="button" id="clear" class="tool" title="清空" aria-label="清空" hidden data-icon="close"></button>
+        <div class="form-bottom">
+          <span id="length">0 / 2,000</span>
+          <button class="primary" type="submit" title="Ctrl + Enter" id="submit">翻译 <span data-icon="right"></span></button>
+        </div>
+        <div id="output" aria-live="polite" hidden></div>
+      </form>
+    </section>
+    <section id="saved" hidden>
+      <div class="bar">
+        <label class="search"><span data-icon="search"></span>
+          <input id="query" type="search" placeholder="搜索原文或中文释义" aria-label="搜索生词本">
+        </label>
+        <button type="button" id="export" class="tool" title="导出全部收藏为 CSV"><span data-icon="download"></span>导出</button>
+      </div>
+      <div class="entries" id="entries"></div>
+      <div id="empty">
+        <span data-icon="bookmark"></span>
+        <strong>还没有收藏</strong>
+        <p>点击译文旁的「收藏」，把单词和句子留在这里。</p>
+      </div>
+      <div id="undo" role="status" hidden>已取消收藏<button>撤销</button></div>
+    </section>
+  </main>
+  <footer>
+    <span data-icon="shield"></span> 完全离线
+    <span class="shortcut" id="shortcut">翻译选区 <kbd>Alt</kbd> + <kbd>Q</kbd></span>
+  </footer>
+</body>
+</html>

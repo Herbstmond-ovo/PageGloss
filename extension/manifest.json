@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "页边译 · 英德划词翻译",
+  "short_name": "页边译",
+  "version": "1.0.0",
+  "description": "在网页中选中英语或德语，随即查看简体中文释义。内置离线翻译和生词本，无需账号。",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "页边译",
+    "default_popup": "popup.html"
+  },
+  "permissions": ["storage"],
+  "background": { "service_worker": "background.js" },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; connect-src 'self'"
+  },
+  "content_scripts": [{
+    "matches": ["http://*/*", "https://*/*"],
+    "js": ["shared.js", "styles.js", "view.js", "content.js"],
+    "run_at": "document_idle",
+    "all_frames": true
+  }],
+  "commands": {
+    "translate-selection": {
+      "suggested_key": { "default": "Alt+Q" },
+      "description": "翻译选中的英语或德语"
+    }
+  }
+}
