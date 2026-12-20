@@ -1,4 +1,15 @@
-PageGloss / 页边译 · Third-party components
+PageGloss / 页边译
+------------------
+Unless otherwise noted, the following notice applies to PageGloss.
+
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+The full Mozilla Public License 2.0 (MPL-2.0) is in vendor/MPL-2.0.txt.
+Source code is available at https://github.com/Herbstmond-ovo/PageGloss
+
+Third-party components retain their respective licenses as listed below.
 
 Mozilla Translations and Project Bergamot
 -----------------------------------------
@@ -41,7 +52,7 @@ Originally supported by the Chinesisch-Deutsche Gesellschaft e.V. Hamburg
 under the direction of Dr. Michael Klaus Engel and Jan Hefti. Contributor names
 are in data/HanDeDict-contributors.txt. The full edit history is in the source.
 https://handedict.zydeo.net/
-https://github.com/gugray/HanDeDict
+https://github.com/gugray/HanDeDict/blob/325d32d38f193b0c4522ea5bc71cf2437762773a/handedict.u8
 handedict.u8 dated 2026-12-20, git blob 6518e65f78e1d7b693ac7f7c66c62284903532ad
 
 data/de.json.gz is an adaptation. Selected German terms were extracted,

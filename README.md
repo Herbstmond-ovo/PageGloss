@@ -104,6 +104,10 @@ Chrome 内置页面、应用商店、内置 PDF 阅读器和图片不支持直�
 
 </details>
 
----
+## 许可证与致谢
 
-**项目致谢**　翻译引擎与模型来自 [Mozilla Translations](https://github.com/mozilla/translations)，词库来自 [ECDICT](https://github.com/skywind3000/ECDICT) 和 [HanDeDict](https://github.com/gugray/HanDeDict)。划词交互参考 [WebTranslate-extension](https://github.com/pminimd/WebTranslate-extension)。[第三方来源与许可](extension/NOTICE.txt)
+除另有标注外，页边译采用 [Mozilla Public License 2.0（MPL-2.0）](LICENSE)，允许使用、修改、分发和商用。对外分发时，请保留许可与署名声明，并确保接收者能按 MPL-2.0 获取受该许可覆盖的文件源码，包括对这些文件的修改。
+
+第三方组件各自遵循原有许可。翻译引擎与模型来自 [Mozilla Translations](https://github.com/mozilla/translations)（MPL-2.0），英语词库基于 [ECDICT](https://github.com/skywind3000/ECDICT)（MIT），德语词库基于 [HanDeDict](https://github.com/gugray/HanDeDict)（所用数据文件标注为 CC BY-SA 3.0）。
+
+划词交互参考了 [WebTranslate-extension](https://github.com/pminimd/WebTranslate-extension)。[查看第三方来源、署名与许可](extension/NOTICE.txt)
