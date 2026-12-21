@@ -3,6 +3,11 @@ const Gloss = (() => {
   const languages = { auto: '自动识别', en: '英语', de: '德语' };
   const limit = 2000;
 
+  const edge = /\bEdg\//.test(navigator.userAgent);
+  function shortcutsPage() {
+    return edge ? 'edge://extensions/shortcuts' : 'chrome://extensions/shortcuts';
+  }
+
   function clean(text) {
     return text.normalize('NFC').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u200b\u00ad]/g, '')
       .replace(/\r\n?/g, '\n').replace(/[^\S\n]+/g, ' ').replace(/ *\n */g, '\n')
@@ -33,5 +38,5 @@ const Gloss = (() => {
     return reply;
   }
 
-  return { defaults, languages, limit, clean, canTranslate, key, isSaved, save, translate };
+  return { defaults, languages, limit, edge, shortcutsPage, clean, canTranslate, key, isSaved, save, translate };
 })();

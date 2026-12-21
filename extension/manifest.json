@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "页边译 · 英德划词翻译",
   "short_name": "页边译",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "在网页中选中英语或德语，随即查看简体中文释义。内置离线翻译和生词本，无需账号。",
   "minimum_chrome_version": "116",
   "icons": {

@@ -1,11 +1,9 @@
-// Run with Node 22+ and Playwright. Only the isolated, temporary Chrome profile
-// receives the extension. All HTTP(S) responses are generated in this file.
+// node tools/test.cjs [--edge] [extension directory]
+// All HTTP(S) responses are generated in this file.
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const path = require('node:path');
 const fs = require('node:fs');
-const { chromium } = require('playwright');
-const extension = path.resolve(process.argv[2] || path.join(__dirname, '..', 'extension'));
+const browser = require('./browser.cjs');
 
 const html = '<!doctype html><html lang="zh-CN"><meta charset="utf-8">' +
   '<style>body{padding:45px 100px;font:20px/1.6 Georgia}p{width:max-content}' +
@@ -29,20 +27,13 @@ async function until(fn, msg, timeout = 8000) {
   throw Error(msg);
 }
 
-test('PageGloss MV3 in Chrome', { timeout: 95000 }, async t => {
-  const context = await chromium.launchPersistentContext('', {
-    channel: 'chrome', headless: true, viewport: { width: 860, height: 670 },
-    ignoreDefaultArgs: ['--disable-extensions'], args: ['--enable-unsafe-extension-debugging']
-  });
+test('PageGloss MV3 in ' + browser.name, { timeout: 95000 }, async t => {
+  const { context, base, worker, manifest } = await browser.launch({ viewport: { width: 860, height: 670 } });
   t.after(() => context.close());
-  const browser = context.browser();
-  const devtools = await browser.newBrowserCDPSession();
-  const { id } = await devtools.send('Extensions.loadUnpacked', { path: extension });
-  const base = 'chrome-extension://' + id + '/';
-  const worker = context.serviceWorkers().find(w => w.url().startsWith(base)) ||
-    await context.waitForEvent('serviceworker', w => w.url().startsWith(base));
   assert.equal(worker.url(), base + 'background.js');
-  console.log('Chrome', browser.version());
+  assert.equal(manifest.manifest_version, 3);
+  assert.deepEqual(manifest.permissions, ['storage']);
+  assert.equal(manifest.update_url, undefined);
   const page = context.pages()[0];
   const errors = [], external = [];
   context.on('weberror', ev => errors.push(String(ev.error())));
@@ -137,6 +128,21 @@ test('PageGloss MV3 in Chrome', { timeout: 95000 }, async t => {
       await noOverlay();
     }
   });
+  await t.test('bottom selections leave room for the Edge mini menu', async () => {
+    const corner = page.locator('#corner');
+    await corner.evaluate(el => el.style.right = 'auto');
+    await dbl('#corner');
+    await waitText(/蝴蝶/);
+    const word = await corner.boundingBox();
+    const card = await host.boundingBox();
+    const pointer = word.x + word.width / 2;
+    assert(card.y + card.height <= word.y);
+    assert(card.x >= 0 && card.x + card.width <= 860);
+    if (browser.edge) assert(card.x >= pointer + 65);
+    else assert(card.x <= pointer && pointer <= card.x + card.width);
+    await escape();
+    await corner.evaluate(el => el.style.right = '');
+  });
   await t.test('near bottom right, narrow screen and dark theme', async () => {
     await page.setViewportSize({ width: 320, height: 412 });
     await page.emulateMedia({ colorScheme: 'dark' });
@@ -221,7 +227,51 @@ test('PageGloss MV3 in Chrome', { timeout: 95000 }, async t => {
     await page.reload();
     await page.waitForSelector('#pair select');
     assert.equal(await page.innerText('#count'), '2');
-    assert.equal(await page.evaluate(() => csvField('=1+1')), '"\'=1+1"');
+    assert.equal(await page.evaluate(() => Vocabulary.toCSV([
+      { source: 'en', text: '=word', translation: '单词', date: Date.now() }
+    ]).includes('"\'=word"')), true);
+
+    // A CSV exported by this browser must also work after a clean install.
+    await worker.evaluate(() => chrome.storage.local.clear());
+    await until(async () => (await page.innerText('#count')) === '0', 'saved list not cleared');
+    await page.click('#savedTab');
+    const chooser = page.waitForEvent('filechooser');
+    await page.click('#import');
+    await (await chooser).setFiles(await download.path());
+    await page.getByText('已导入 2 条。').waitFor();
+    assert.equal(await page.locator('.entry').count(), 2);
+    assert.match((await storage())['saved:en:curiosity'].translation, /好奇/);
+  });
+  await t.test('merge Chrome 1.0 CSV offline without overwriting saved translations', async () => {
+    const header = '"语言","原文","中文释义","收藏时间"\r\n';
+    const legacy = '\uFEFF' + header +
+      '"英语","curiosity","不覆盖","2026/1/2 10:21:13"\r\n' +
+      '"德语","Schmetterling","蝴蝶","2026/1/2 10:21:12"\r\n' +
+      '"英语","He said, ""Hello!""","他说，\n你好！","2026/1/2 10:21:11"\r\n';
+    const upload = text => page.locator('#csvFile').setInputFiles({
+      name: 'PageGloss.csv', mimeType: 'text/csv', buffer: Buffer.from(text)
+    });
+    await upload(legacy);
+    await page.getByText('已导入 2 条，跳过 1 条重复收藏。').waitFor();
+    const merged = await storage();
+    assert.match(merged['saved:en:curiosity'].translation, /好奇/);
+    assert.equal(merged['saved:de:Schmetterling'].translation, '蝴蝶');
+    assert.equal(merged['saved:en:He said, "Hello!"'].translation, '他说，\n你好！');
+    await upload(legacy);
+    await page.getByText('已导入 0 条，跳过 3 条重复收藏。').waitFor();
+    await upload(header + '"英语","forest","森林","2026/1/2 10:21:10"\r\n"broken');
+    await page.getByText('请使用页边译导出的完整 CSV 文件。').waitFor();
+    assert.deepEqual(await storage(), merged);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  });
+  await t.test('toolbar shortcut opens the current browser’s extension settings', async () => {
+    const address = (browser.edge ? 'edge' : 'chrome') + '://extensions/shortcuts';
+    const opened = context.waitForEvent('page', { timeout: 8000 });
+    await page.locator('#shortcut').click();
+    const settingsPage = await opened;
+    await settingsPage.waitForURL(address, { timeout: 8000 });
+    await settingsPage.close();
+    await page.bringToFront();
   });
   await t.test('sample page and zero outgoing web requests', async () => {
     await page.setViewportSize({ width: 1024, height: 840 });

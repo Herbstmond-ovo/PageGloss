@@ -39,11 +39,23 @@
     const margin = 10, gap = 9;
     const below = height - box.bottom - margin - gap;
     const above = box.top - margin - gap;
-    const top = h <= below || below >= above ? box.bottom + gap : box.top - h - gap;
-    const left = box.left + (box.width - w) / 2;
+    const placeBelow = h <= below || below >= above;
+    let top = placeBelow ? box.bottom + gap : box.top - h - gap;
     const clamp = (n, max) => Math.max(margin, Math.min(n, max - margin));
+    let left = clamp(box.left + (box.width - w) / 2, width - w);
+    // Edge's native selection menu floats above the pointer, outside the DOM.
+    // Leave room beside it when the card cannot fit below the selection.
+    if (Gloss.edge && !placeBelow && active.pointerX != null) {
+      const x = active.pointerX;
+      const clearance = 70;
+      if (left < x + clearance && left + w > x - clearance) {
+        if (x + clearance + w <= width - margin) left = x + clearance;
+        else if (x - clearance - w >= margin) left = x - clearance - w;
+        else if (top >= margin + 180) top -= 180;
+      }
+    }
     host.style.setProperty('top', Math.round(clamp(top, height - h)) + 'px', 'important');
-    host.style.setProperty('left', Math.round(clamp(left, width - w)) + 'px', 'important');
+    host.style.setProperty('left', Math.round(left) + 'px', 'important');
   }
   function schedulePosition() {
     if (active && !frame) frame = requestAnimationFrame(reposition);
@@ -140,7 +152,7 @@
     return { range, text, hint };
   }
 
-  function trigger(force) {
+  function trigger(force, pointerX) {
     clearTimeout(pending);
     if (!chrome.runtime?.id) {
       dismiss();
@@ -151,7 +163,7 @@
     const selected = selection();
     if (!selected) return;
     if (force && active?.text === selected.text && active.wrapper.querySelector('.card')) return;
-    const panel = mount(selected);
+    const panel = mount({ ...selected, pointerX });
     if (!force && prefs.trigger === 'click') {
       panel.wrapper.append(button('翻译', 'translate', () => show(panel), 'bubble', true));
       reposition();
@@ -171,7 +183,8 @@
   watch('pointerup', event => {
     if (!event.isTrusted || !drag || event.button !== 0) return;
     drag = false;
-    pending = setTimeout(() => trigger(false), 85);
+    const x = event.clientX;
+    pending = setTimeout(() => trigger(false, x), 85);
   });
   watch('pointercancel', () => { drag = false; });
   watch('keydown', event => {

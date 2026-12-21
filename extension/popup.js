@@ -39,12 +39,18 @@ for (const btn of $('triggers').children) btn.onclick = () => change('trigger', 
 chrome.commands.getAll().then(list => {
   const key = list.find(command => command.name === 'translate-selection')?.shortcut;
   const target = $('shortcut');
-  target.replaceChildren(key ? '翻译选区 ' : '请在扩展快捷键中设置翻译键');
+  target.title = '设置翻译快捷键 · ' + Gloss.shortcutsPage();
+  target.replaceChildren(key ? '翻译选区 ' : '设置翻译快捷键');
   if (key) key.split('+').forEach((part, i) => {
     if (i) target.append(' + ');
     target.append(el('kbd', '', part));
   });
 });
+$('shortcut').onclick = async () => {
+  const url = Gloss.shortcutsPage();
+  try { await chrome.tabs.create({ url }); }
+  catch { $('shortcut').textContent = url; }
+};
 
 function resetOutput() {
   if ($('submit').disabled) chrome.runtime.sendMessage({ type: 'cancel' }).catch(() => {});
@@ -152,14 +158,30 @@ async function refreshList() {
   if (!$('saved').hidden) renderList();
 }
 
-function csvField(value) {
-  const safe = /^[\s]*[=+@\-]/.test(value) ? "'" + value : value;
-  return '"' + safe.replaceAll('"', '""') + '"';
-}
+$('import').onclick = () => $('csvFile').click();
+$('csvFile').onchange = async () => {
+  const file = $('csvFile').files[0];
+  if (!file) return;
+  $('csvFile').value = '';
+  const message = $('transfer');
+  message.hidden = false;
+  message.textContent = '正在导入生词本…';
+  $('import').disabled = true;
+  try {
+    const { added, skipped } = await Vocabulary.importFile(file);
+    $('query').value = '';
+    await refreshList();
+    message.textContent = '已导入 ' + added + ' 条' + (skipped ? '，跳过 ' + skipped + ' 条重复收藏' : '') + '。';
+  } catch (err) {
+    message.textContent = err instanceof RangeError || err instanceof SyntaxError
+      ? err.message : '导入失败，请检查文件和浏览器存储空间。';
+  } finally {
+    $('import').disabled = false;
+  }
+};
+
 $('export').onclick = () => {
-  const rows = [['语言', '原文', '中文释义', '收藏时间'], ...entries.map(item =>
-    [Gloss.languages[item.source], item.text, item.translation, new Date(item.date).toLocaleString('zh-CN')])];
-  const csv = '\uFEFF' + rows.map(row => row.map(csvField).join(',')).join('\r\n');
+  const csv = Vocabulary.toCSV(entries);
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   const link = el('a');
   link.href = url;

@@ -1,29 +1,21 @@
-// Capture real PageGloss UI in a fresh, temporary Chrome test profile.
-// Requires Node.js 22+, Playwright and a recent desktop Chrome installation.
+// Capture real PageGloss UI in a temporary Chrome or Edge (--edge) profile.
+// Requires Node.js 22+, Playwright and the selected desktop browser.
 // No user profile, external pages, source changes or real vocabulary is used.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const browser = require('./browser.cjs');
 
 const project = path.resolve(__dirname, '..');
-const extension = path.join(project, 'extension');
-const target = path.join(project, 'docs', 'store');
+const target = path.join(project, 'docs', 'store', browser.edge ? 'edge' : '');
 
 async function main() {
   fs.mkdirSync(target, { recursive: true });
-  const context = await chromium.launchPersistentContext('', {
-    channel: 'chrome', headless: true,
+  const { context, base } = await browser.launch({
     viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1,
-    colorScheme: 'light', locale: 'zh-CN',
-    ignoreDefaultArgs: ['--disable-extensions'],
-    args: ['--enable-unsafe-extension-debugging']
+    colorScheme: 'light', locale: 'zh-CN'
   });
   try {
-    const browser = context.browser();
-    const devtools = await browser.newBrowserCDPSession();
-    const { id } = await devtools.send('Extensions.loadUnpacked', { path: extension });
-    const base = 'chrome-extension://' + id + '/';
     const page = context.pages()[0];
     const outgoing = [];
     await context.route(/^https?:\/\//, route => {
@@ -101,7 +93,7 @@ async function main() {
     await page.mouse.up();
     await capture('screenshot-sentence.png', /缆车|索道/);
     assert.deepEqual(outgoing, []);
-    fs.copyFileSync(path.join(extension, 'icons', '128.png'), path.join(target, 'icon-128.png'));
+    if (!browser.edge) fs.copyFileSync(path.join(project, 'extension', 'icons', '128.png'), path.join(target, 'icon-128.png'));
     console.log('No outgoing HTTP(S) requests. Temporary profile closed on exit.');
   } finally {
     await context.close();

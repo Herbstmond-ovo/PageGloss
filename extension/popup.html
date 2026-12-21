@@ -8,6 +8,7 @@
   <script defer src="shared.js"></script>
   <script defer src="styles.js"></script>
   <script defer src="view.js"></script>
+  <script defer src="vocabulary.js"></script>
   <script defer src="popup.js"></script>
 </head>
 <body class="surface">
@@ -55,8 +56,11 @@
         <label class="search"><span data-icon="search"></span>
           <input id="query" type="search" placeholder="搜索原文或中文释义" aria-label="搜索生词本">
         </label>
+        <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
+        <button type="button" id="import" class="tool" title="导入页边译导出的 CSV，保留已有收藏"><span data-icon="upload"></span>导入</button>
         <button type="button" id="export" class="tool" title="导出全部收藏为 CSV"><span data-icon="download"></span>导出</button>
       </div>
+      <div id="transfer" role="status" hidden></div>
       <div class="entries" id="entries"></div>
       <div id="empty">
         <span data-icon="bookmark"></span>
@@ -68,7 +72,7 @@
   </main>
   <footer>
     <span data-icon="shield"></span> 完全离线
-    <span class="shortcut" id="shortcut">翻译选区 <kbd>Alt</kbd> + <kbd>Q</kbd></span>
+    <button type="button" class="shortcut" id="shortcut" title="设置翻译快捷键">设置翻译快捷键</button>
   </footer>
 </body>
 </html>
